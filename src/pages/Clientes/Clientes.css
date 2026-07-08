@@ -1,0 +1,147 @@
+.clientesPage {
+  color: white;
+}
+
+.clientesHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 30px;
+}
+
+.clientesHeader h1 {
+  font-size: 34px;
+  margin-bottom: 6px;
+}
+
+.clientesHeader p {
+  color: #a1a1aa;
+}
+
+.primaryButton {
+  background: #3b82f6;
+  color: white;
+  border: none;
+  padding: 12px 18px;
+  border-radius: 10px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.primaryButton:hover {
+  background: #2563eb;
+}
+
+.secondaryButton {
+  background: #2b2b2b;
+  color: white;
+  border: none;
+  padding: 12px 18px;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.dangerButton {
+  background: #ef4444;
+  color: white;
+  border: none;
+  padding: 8px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.clientesToolbar {
+  background: #1e1e1e;
+  border: 1px solid #2a2a2a;
+  padding: 18px;
+  border-radius: 16px;
+  margin-bottom: 20px;
+}
+
+.clientesToolbar input {
+  width: 100%;
+  background: #121212;
+  border: 1px solid #2f2f2f;
+  color: white;
+  padding: 14px;
+  border-radius: 10px;
+  outline: none;
+}
+
+.clientesTable {
+  background: #1e1e1e;
+  border: 1px solid #2a2a2a;
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+.clientesTableHeader,
+.clientesTableRow {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr 1.3fr 1fr 0.8fr;
+  padding: 16px;
+  align-items: center;
+}
+
+.clientesTableHeader {
+  background: #202020;
+  color: #a1a1aa;
+  font-weight: 600;
+}
+
+.clientesTableRow {
+  border-top: 1px solid #2a2a2a;
+}
+
+.emptyState {
+  padding: 30px;
+  color: #a1a1aa;
+}
+
+.modalOverlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.65);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.modal {
+  width: 460px;
+  background: #1e1e1e;
+  border: 1px solid #2a2a2a;
+  border-radius: 18px;
+  padding: 28px;
+}
+
+.modal h2 {
+  margin-bottom: 22px;
+}
+
+.modal form {
+  display: flex;
+  flex-direction: column;
+}
+
+.modal label {
+  color: #a1a1aa;
+  margin-bottom: 8px;
+  margin-top: 14px;
+}
+
+.modal input {
+  background: #121212;
+  border: 1px solid #2f2f2f;
+  color: white;
+  padding: 13px;
+  border-radius: 10px;
+  outline: none;
+}
+
+.modalActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 26px;
+}
