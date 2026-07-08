@@ -1,0 +1,30 @@
+import { BrowserRouter, Routes, Route } from "react-router-dom";
+
+import MainLayout from "./layouts/MainLayout";
+import Dashboard from "./pages/Dashboard/Dashboard";
+import Clientes from "./pages/Clientes/Clientes";
+import Presupuestos from "./pages/Presupuestos/Presupuestos";
+import Productos from "./pages/Productos/Productos";
+import Pedidos from "./pages/Pedidos/Pedidos";
+import Historial from "./pages/Historial/Historial";
+import Configuracion from "./pages/Configuracion/Configuracion";
+
+function App() {
+  return (
+    <BrowserRouter>
+      <MainLayout>
+        <Routes>
+          <Route path="/" element={<Dashboard />} />
+          <Route path="/clientes" element={<Clientes />} />
+          <Route path="/presupuestos" element={<Presupuestos />} />
+          <Route path="/productos" element={<Productos />} />
+          <Route path="/pedidos" element={<Pedidos />} />
+          <Route path="/historial" element={<Historial />} />
+          <Route path="/configuracion" element={<Configuracion />} />
+        </Routes>
+      </MainLayout>
+    </BrowserRouter>
+  );
+}
+
+export default App;
