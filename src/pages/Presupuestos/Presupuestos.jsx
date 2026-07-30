@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import "./Presupuestos.css";
 
 const itemVacio = {
+  productoId: "",
   descripcion: "",
   cantidad: 1,
   precioUnitario: "",
@@ -19,15 +20,8 @@ function formatearDinero(valor) {
   }).format(Number(valor) || 0);
 }
 
-function Presupuestos() {
-  const [presupuestos, setPresupuestos] = useState([]);
-  const [clientes, setClientes] = useState([]);
-  const [siguienteNumero, setSiguienteNumero] = useState(1);
-  const [modalAbierto, setModalAbierto] = useState(false);
-  const [guardando, setGuardando] = useState(false);
-  const [busqueda, setBusqueda] = useState("");
-
-  const [formulario, setFormulario] = useState({
+function crearFormularioVacio() {
+  return {
     clienteId: "",
     fecha: obtenerFechaActual(),
     validezDias: 7,
@@ -35,26 +29,52 @@ function Presupuestos() {
     envio: "",
     observaciones: "",
     items: [{ ...itemVacio }],
-  });
+  };
+}
+
+function Presupuestos() {
+  const [presupuestos, setPresupuestos] = useState([]);
+  const [clientes, setClientes] = useState([]);
+  const [productos, setProductos] = useState([]);
+  const [siguienteNumero, setSiguienteNumero] = useState(1);
+  const [modalAbierto, setModalAbierto] = useState(false);
+  const [guardando, setGuardando] = useState(false);
+  const [cargando, setCargando] = useState(true);
+  const [busqueda, setBusqueda] = useState("");
+
+  const [formulario, setFormulario] = useState(
+    crearFormularioVacio()
+  );
 
   useEffect(() => {
     cargarDatos();
   }, []);
 
   async function cargarDatos() {
+    setCargando(true);
+
     try {
-      const [listaPresupuestos, listaClientes, numero] = await Promise.all([
+      const [
+        listaPresupuestos,
+        listaClientes,
+        listaProductos,
+        numero,
+      ] = await Promise.all([
         window.api.presupuestos.obtener(),
         window.api.clientes.obtener(),
+        window.api.productos.obtenerActivos(),
         window.api.presupuestos.siguienteNumero(),
       ]);
 
       setPresupuestos(listaPresupuestos);
       setClientes(listaClientes);
+      setProductos(listaProductos);
       setSiguienteNumero(numero);
     } catch (error) {
       console.error("Error al cargar presupuestos:", error);
       alert("No se pudieron cargar los presupuestos.");
+    } finally {
+      setCargando(false);
     }
   }
 
@@ -71,15 +91,19 @@ function Presupuestos() {
   const envio = Number(formulario.envio) || 0;
   const total = Math.max(0, subtotal - descuento + envio);
 
-  const presupuestosFiltrados = presupuestos.filter((presupuesto) => {
-    const texto = busqueda.toLowerCase().trim();
+  const presupuestosFiltrados = presupuestos.filter(
+    (presupuesto) => {
+      const texto = busqueda.toLowerCase().trim();
 
-    return (
-      String(presupuesto.numero).includes(texto) ||
-      presupuesto.cliente_nombre.toLowerCase().includes(texto) ||
-      presupuesto.estado.toLowerCase().includes(texto)
-    );
-  });
+      return (
+        String(presupuesto.numero).includes(texto) ||
+        presupuesto.cliente_nombre
+          .toLowerCase()
+          .includes(texto) ||
+        presupuesto.estado.toLowerCase().includes(texto)
+      );
+    }
+  );
 
   function abrirModal() {
     if (clientes.length === 0) {
@@ -87,22 +111,15 @@ function Presupuestos() {
       return;
     }
 
-    setFormulario({
-      clienteId: "",
-      fecha: obtenerFechaActual(),
-      validezDias: 7,
-      descuento: "",
-      envio: "",
-      observaciones: "",
-      items: [{ ...itemVacio }],
-    });
-
+    setFormulario(crearFormularioVacio());
     setModalAbierto(true);
   }
 
   function cerrarModal() {
     if (guardando) return;
+
     setModalAbierto(false);
+    setFormulario(crearFormularioVacio());
   }
 
   function actualizarFormulario(campo, valor) {
@@ -119,6 +136,40 @@ function Presupuestos() {
       nuevosItems[indice] = {
         ...nuevosItems[indice],
         [campo]: valor,
+      };
+
+      return {
+        ...anterior,
+        items: nuevosItems,
+      };
+    });
+  }
+
+  function seleccionarProducto(indice, productoId) {
+    if (!productoId) {
+      actualizarItem(indice, "productoId", "");
+      return;
+    }
+
+    const productoSeleccionado = productos.find(
+      (producto) => String(producto.id) === String(productoId)
+    );
+
+    if (!productoSeleccionado) return;
+
+    const descripcionCompleta =
+      productoSeleccionado.descripcion?.trim()
+        ? `${productoSeleccionado.nombre} - ${productoSeleccionado.descripcion}`
+        : productoSeleccionado.nombre;
+
+    setFormulario((anterior) => {
+      const nuevosItems = [...anterior.items];
+
+      nuevosItems[indice] = {
+        ...nuevosItems[indice],
+        productoId: String(productoSeleccionado.id),
+        descripcion: descripcionCompleta,
+        precioUnitario: String(productoSeleccionado.precio),
       };
 
       return {
@@ -154,10 +205,21 @@ function Presupuestos() {
       return;
     }
 
+    if (!formulario.fecha) {
+      alert("Seleccioná una fecha.");
+      return;
+    }
+
+    if (Number(formulario.validezDias) < 1) {
+      alert("La validez debe ser de al menos un día.");
+      return;
+    }
+
     const itemsValidos = formulario.items.filter(
       (item) =>
         item.descripcion.trim() &&
         Number(item.cantidad) > 0 &&
+        item.precioUnitario !== "" &&
         Number(item.precioUnitario) >= 0
     );
 
@@ -196,6 +258,8 @@ function Presupuestos() {
       });
 
       setModalAbierto(false);
+      setFormulario(crearFormularioVacio());
+
       await cargarDatos();
     } catch (error) {
       console.error("Error al guardar presupuesto:", error);
@@ -219,18 +283,22 @@ function Presupuestos() {
       console.error("Error al eliminar presupuesto:", error);
       alert("No se pudo eliminar el presupuesto.");
     }
-    async function generarPdf(id) {
-  try {
-    const resultado = await window.api.presupuestos.generarPdf(id);
-
-    if (resultado.guardado) {
-      alert("El presupuesto PDF se guardó correctamente.");
-    }
-  } catch (error) {
-    console.error("Error al generar PDF:", error);
-    alert("No se pudo generar el PDF.");
   }
-}
+
+  async function generarPdf(id) {
+    try {
+      const resultado =
+        await window.api.presupuestos.generarPdf(id);
+
+      if (resultado.guardado) {
+        alert(
+          "El presupuesto PDF se guardó correctamente."
+        );
+      }
+    } catch (error) {
+      console.error("Error al generar PDF:", error);
+      alert("No se pudo generar el PDF.");
+    }
   }
 
   return (
@@ -238,7 +306,11 @@ function Presupuestos() {
       <div className="presupuestosHeader">
         <div>
           <h1>Presupuestos</h1>
-          <p>Creá y administrá los presupuestos de Skylab3D.</p>
+
+          <p>
+            Creá y administrá los presupuestos de
+            Skylab3D.
+          </p>
         </div>
 
         <button
@@ -255,7 +327,9 @@ function Presupuestos() {
           type="text"
           placeholder="Buscar por número, cliente o estado..."
           value={busqueda}
-          onChange={(evento) => setBusqueda(evento.target.value)}
+          onChange={(evento) =>
+            setBusqueda(evento.target.value)
+          }
         />
       </div>
 
@@ -269,9 +343,15 @@ function Presupuestos() {
           <span>Acciones</span>
         </div>
 
-        {presupuestosFiltrados.length === 0 ? (
+        {cargando ? (
           <div className="emptyState">
-            Todavía no hay presupuestos guardados.
+            Cargando presupuestos...
+          </div>
+        ) : presupuestosFiltrados.length === 0 ? (
+          <div className="emptyState">
+            {presupuestos.length === 0
+              ? "Todavía no hay presupuestos guardados."
+              : "No se encontraron presupuestos."}
           </div>
         ) : (
           presupuestosFiltrados.map((presupuesto) => (
@@ -280,10 +360,17 @@ function Presupuestos() {
               key={presupuesto.id}
             >
               <span>
-                #{String(presupuesto.numero).padStart(5, "0")}
+                #
+                {String(presupuesto.numero).padStart(
+                  5,
+                  "0"
+                )}
               </span>
 
-              <span>{presupuesto.cliente_nombre}</span>
+              <span title={presupuesto.cliente_nombre}>
+                {presupuesto.cliente_nombre}
+              </span>
+
               <span>{presupuesto.fecha}</span>
 
               <span>
@@ -292,25 +379,31 @@ function Presupuestos() {
                 </span>
               </span>
 
-              <strong>{formatearDinero(presupuesto.total)}</strong>
+              <strong>
+                {formatearDinero(presupuesto.total)}
+              </strong>
 
               <div className="presupuestoActions">
-  <button
-    type="button"
-    className="pdfButton"
-    onClick={() => generarPdf(presupuesto.id)}
-  >
-    Generar PDF
-  </button>
+                <button
+                  type="button"
+                  className="pdfButton"
+                  onClick={() =>
+                    generarPdf(presupuesto.id)
+                  }
+                >
+                  Generar PDF
+                </button>
 
-  <button
-    type="button"
-    className="dangerButton"
-    onClick={() => eliminarPresupuesto(presupuesto.id)}
-  >
-    Eliminar
-  </button>
-</div>
+                <button
+                  type="button"
+                  className="dangerButton"
+                  onClick={() =>
+                    eliminarPresupuesto(presupuesto.id)
+                  }
+                >
+                  Eliminar
+                </button>
+              </div>
             </div>
           ))
         )}
@@ -322,9 +415,13 @@ function Presupuestos() {
             <div className="presupuestoModalHeader">
               <div>
                 <h2>Nuevo presupuesto</h2>
+
                 <p>
                   Presupuesto #
-                  {String(siguienteNumero).padStart(5, "0")}
+                  {String(siguienteNumero).padStart(
+                    5,
+                    "0"
+                  )}
                 </p>
               </div>
 
@@ -332,6 +429,7 @@ function Presupuestos() {
                 type="button"
                 className="closeButton"
                 onClick={cerrarModal}
+                disabled={guardando}
               >
                 ×
               </button>
@@ -340,9 +438,12 @@ function Presupuestos() {
             <form onSubmit={guardarPresupuesto}>
               <div className="presupuestoFormGrid">
                 <div className="formGroup">
-                  <label>Cliente *</label>
+                  <label htmlFor="presupuesto-cliente">
+                    Cliente *
+                  </label>
 
                   <select
+                    id="presupuesto-cliente"
                     value={formulario.clienteId}
                     onChange={(evento) =>
                       actualizarFormulario(
@@ -351,10 +452,15 @@ function Presupuestos() {
                       )
                     }
                   >
-                    <option value="">Seleccionar cliente</option>
+                    <option value="">
+                      Seleccionar cliente
+                    </option>
 
                     {clientes.map((cliente) => (
-                      <option key={cliente.id} value={cliente.id}>
+                      <option
+                        key={cliente.id}
+                        value={cliente.id}
+                      >
                         {cliente.nombre}
                       </option>
                     ))}
@@ -362,9 +468,12 @@ function Presupuestos() {
                 </div>
 
                 <div className="formGroup">
-                  <label>Fecha</label>
+                  <label htmlFor="presupuesto-fecha">
+                    Fecha
+                  </label>
 
                   <input
+                    id="presupuesto-fecha"
                     type="date"
                     value={formulario.fecha}
                     onChange={(evento) =>
@@ -377,11 +486,15 @@ function Presupuestos() {
                 </div>
 
                 <div className="formGroup">
-                  <label>Validez en días</label>
+                  <label htmlFor="presupuesto-validez">
+                    Validez en días
+                  </label>
 
                   <input
+                    id="presupuesto-validez"
                     type="number"
                     min="1"
+                    step="1"
                     value={formulario.validezDias}
                     onChange={(evento) =>
                       actualizarFormulario(
@@ -395,7 +508,14 @@ function Presupuestos() {
 
               <div className="itemsSection">
                 <div className="itemsSectionHeader">
-                  <h3>Elementos</h3>
+                  <div>
+                    <h3>Elementos</h3>
+
+                    <p className="itemsSectionDescription">
+                      Elegí un producto del catálogo o
+                      escribí un elemento manualmente.
+                    </p>
+                  </div>
 
                   <button
                     type="button"
@@ -407,6 +527,7 @@ function Presupuestos() {
                 </div>
 
                 <div className="itemsHeader">
+                  <span>Producto</span>
                   <span>Descripción</span>
                   <span>Cantidad</span>
                   <span>Precio unitario</span>
@@ -421,9 +542,32 @@ function Presupuestos() {
 
                   return (
                     <div className="itemRow" key={indice}>
+                      <select
+                        value={item.productoId}
+                        onChange={(evento) =>
+                          seleccionarProducto(
+                            indice,
+                            evento.target.value
+                          )
+                        }
+                      >
+                        <option value="">
+                          Elemento manual
+                        </option>
+
+                        {productos.map((producto) => (
+                          <option
+                            key={producto.id}
+                            value={producto.id}
+                          >
+                            {producto.nombre}
+                          </option>
+                        ))}
+                      </select>
+
                       <input
                         type="text"
-                        placeholder="Ej: Llavero personalizado"
+                        placeholder="Descripción del elemento"
                         value={item.descripcion}
                         onChange={(evento) =>
                           actualizarItem(
@@ -463,26 +607,44 @@ function Presupuestos() {
                         }
                       />
 
-                      <strong>{formatearDinero(totalItem)}</strong>
+                      <strong>
+                        {formatearDinero(totalItem)}
+                      </strong>
 
                       <button
                         type="button"
                         className="removeItemButton"
-                        disabled={formulario.items.length === 1}
-                        onClick={() => eliminarItem(indice)}
+                        disabled={
+                          formulario.items.length === 1
+                        }
+                        onClick={() =>
+                          eliminarItem(indice)
+                        }
+                        title="Eliminar elemento"
                       >
                         ×
                       </button>
                     </div>
                   );
                 })}
+
+                {productos.length === 0 && (
+                  <div className="productosCatalogoVacio">
+                    No hay productos activos en el catálogo.
+                    Podés continuar cargando elementos
+                    manualmente.
+                  </div>
+                )}
               </div>
 
               <div className="presupuestoBottom">
                 <div className="observacionesGroup">
-                  <label>Observaciones</label>
+                  <label htmlFor="presupuesto-observaciones">
+                    Observaciones
+                  </label>
 
                   <textarea
+                    id="presupuesto-observaciones"
                     rows="6"
                     placeholder="Condiciones, tiempos de entrega, aclaraciones..."
                     value={formulario.observaciones}
@@ -498,13 +660,19 @@ function Presupuestos() {
                 <div className="totalesCard">
                   <div>
                     <span>Subtotal</span>
-                    <strong>{formatearDinero(subtotal)}</strong>
+
+                    <strong>
+                      {formatearDinero(subtotal)}
+                    </strong>
                   </div>
 
                   <div>
-                    <label>Descuento</label>
+                    <label htmlFor="presupuesto-descuento">
+                      Descuento
+                    </label>
 
                     <input
+                      id="presupuesto-descuento"
                       type="number"
                       min="0"
                       step="0.01"
@@ -519,9 +687,12 @@ function Presupuestos() {
                   </div>
 
                   <div>
-                    <label>Envío</label>
+                    <label htmlFor="presupuesto-envio">
+                      Envío
+                    </label>
 
                     <input
+                      id="presupuesto-envio"
                       type="number"
                       min="0"
                       step="0.01"
@@ -537,7 +708,10 @@ function Presupuestos() {
 
                   <div className="totalFinal">
                     <span>Total</span>
-                    <strong>{formatearDinero(total)}</strong>
+
+                    <strong>
+                      {formatearDinero(total)}
+                    </strong>
                   </div>
                 </div>
               </div>
