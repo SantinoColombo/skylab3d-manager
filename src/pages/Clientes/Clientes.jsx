@@ -1,59 +1,126 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import "./Clientes.css";
 
-const clientesIniciales = [];
+const formularioVacio = {
+  nombre: "",
+  telefono: "",
+  email: "",
+  instagram: "",
+};
 
 function Clientes() {
-  const [clientes, setClientes] = useState(clientesIniciales);
+  const [clientes, setClientes] = useState([]);
   const [busqueda, setBusqueda] = useState("");
   const [modalAbierto, setModalAbierto] = useState(false);
-  const [formulario, setFormulario] = useState({
-    nombre: "",
-    telefono: "",
-    email: "",
-    instagram: "",
+  const [clienteEditandoId, setClienteEditandoId] = useState(null);
+  const [formulario, setFormulario] = useState(formularioVacio);
+  const [guardando, setGuardando] = useState(false);
+
+  useEffect(() => {
+    cargarClientes();
+  }, []);
+
+  async function cargarClientes() {
+    try {
+      const data = await window.api.clientes.obtener();
+      setClientes(data);
+    } catch (error) {
+      console.error("Error al cargar clientes:", error);
+      alert("No se pudieron cargar los clientes.");
+    }
+  }
+
+  const clientesFiltrados = clientes.filter((cliente) => {
+    const texto = busqueda.toLowerCase().trim();
+
+    return (
+      cliente.nombre.toLowerCase().includes(texto) ||
+      (cliente.telefono || "").toLowerCase().includes(texto) ||
+      (cliente.email || "").toLowerCase().includes(texto) ||
+      (cliente.instagram || "").toLowerCase().includes(texto)
+    );
   });
 
-  const clientesFiltrados = clientes.filter((cliente) =>
-    cliente.nombre.toLowerCase().includes(busqueda.toLowerCase())
-  );
+  function abrirModalNuevo() {
+    setClienteEditandoId(null);
+    setFormulario(formularioVacio);
+    setModalAbierto(true);
+  }
 
-  function abrirModal() {
+  function abrirModalEditar(cliente) {
+    setClienteEditandoId(cliente.id);
+
     setFormulario({
-      nombre: "",
-      telefono: "",
-      email: "",
-      instagram: "",
+      nombre: cliente.nombre || "",
+      telefono: cliente.telefono || "",
+      email: cliente.email || "",
+      instagram: cliente.instagram || "",
     });
+
     setModalAbierto(true);
   }
 
   function cerrarModal() {
+    if (guardando) return;
+
     setModalAbierto(false);
+    setClienteEditandoId(null);
+    setFormulario(formularioVacio);
   }
 
-  function guardarCliente(e) {
-    e.preventDefault();
+  function actualizarCampo(campo, valor) {
+    setFormulario((formularioAnterior) => ({
+      ...formularioAnterior,
+      [campo]: valor,
+    }));
+  }
+
+  async function guardarCliente(evento) {
+    evento.preventDefault();
 
     if (!formulario.nombre.trim()) {
       alert("El nombre del cliente es obligatorio.");
       return;
     }
 
-    const nuevoCliente = {
-      id: Date.now(),
-      ...formulario,
-    };
+    setGuardando(true);
 
-    setClientes([...clientes, nuevoCliente]);
-    cerrarModal();
+    try {
+      if (clienteEditandoId !== null) {
+        await window.api.clientes.editar({
+          id: clienteEditandoId,
+          ...formulario,
+        });
+      } else {
+        await window.api.clientes.crear(formulario);
+      }
+
+      await cargarClientes();
+      setModalAbierto(false);
+      setClienteEditandoId(null);
+      setFormulario(formularioVacio);
+    } catch (error) {
+      console.error("Error al guardar cliente:", error);
+      alert("No se pudo guardar el cliente.");
+    } finally {
+      setGuardando(false);
+    }
   }
 
-  function eliminarCliente(id) {
-    const confirmar = confirm("¿Eliminar este cliente?");
-    if (!confirmar) return;
+  async function eliminarCliente(id) {
+    const confirmado = window.confirm(
+      "¿Seguro que querés eliminar este cliente?"
+    );
 
-    setClientes(clientes.filter((cliente) => cliente.id !== id));
+    if (!confirmado) return;
+
+    try {
+      await window.api.clientes.eliminar(id);
+      await cargarClientes();
+    } catch (error) {
+      console.error("Error al eliminar cliente:", error);
+      alert("No se pudo eliminar el cliente.");
+    }
   }
 
   return (
@@ -64,17 +131,26 @@ function Clientes() {
           <p>Administrá los clientes de Skylab3D.</p>
         </div>
 
-        <button className="primaryButton" onClick={abrirModal}>
+        <button
+          type="button"
+          className="primaryButton"
+          onClick={abrirModalNuevo}
+        >
           Nuevo cliente
         </button>
+      </div>
+
+      <div className="clientesSummary">
+        <span>Clientes registrados</span>
+        <strong>{clientes.length}</strong>
       </div>
 
       <div className="clientesToolbar">
         <input
           type="text"
-          placeholder="Buscar cliente..."
+          placeholder="Buscar por nombre, teléfono, email o Instagram..."
           value={busqueda}
-          onChange={(e) => setBusqueda(e.target.value)}
+          onChange={(evento) => setBusqueda(evento.target.value)}
         />
       </div>
 
@@ -88,7 +164,11 @@ function Clientes() {
         </div>
 
         {clientesFiltrados.length === 0 ? (
-          <div className="emptyState">Todavía no hay clientes cargados.</div>
+          <div className="emptyState">
+            {clientes.length === 0
+              ? "Todavía no hay clientes cargados."
+              : "No se encontraron clientes."}
+          </div>
         ) : (
           clientesFiltrados.map((cliente) => (
             <div className="clientesTableRow" key={cliente.id}>
@@ -97,14 +177,23 @@ function Clientes() {
               <span>{cliente.email || "-"}</span>
               <span>{cliente.instagram || "-"}</span>
 
-              <span>
+              <div className="clientActions">
                 <button
+                  type="button"
+                  className="editButton"
+                  onClick={() => abrirModalEditar(cliente)}
+                >
+                  Editar
+                </button>
+
+                <button
+                  type="button"
                   className="dangerButton"
                   onClick={() => eliminarCliente(cliente.id)}
                 >
                   Eliminar
                 </button>
-              </span>
+              </div>
             </div>
           ))
         )}
@@ -113,62 +202,61 @@ function Clientes() {
       {modalAbierto && (
         <div className="modalOverlay">
           <div className="modal">
-            <h2>Nuevo cliente</h2>
+            <h2>
+              {clienteEditandoId !== null
+                ? "Editar cliente"
+                : "Nuevo cliente"}
+            </h2>
 
             <form onSubmit={guardarCliente}>
-              <label>Nombre *</label>
+              <label htmlFor="cliente-nombre">Nombre *</label>
 
               <input
+                id="cliente-nombre"
                 type="text"
+                autoFocus
                 value={formulario.nombre}
-                onChange={(e) =>
-                  setFormulario({
-                    ...formulario,
-                    nombre: e.target.value,
-                  })
+                onChange={(evento) =>
+                  actualizarCampo("nombre", evento.target.value)
                 }
               />
 
-              <label>Teléfono</label>
+              <label htmlFor="cliente-telefono">Teléfono</label>
 
               <input
+                id="cliente-telefono"
                 type="text"
                 inputMode="numeric"
                 maxLength={20}
                 value={formulario.telefono}
-                onChange={(e) => {
-                  const soloNumeros = e.target.value.replace(/\D/g, "");
-
-                  setFormulario({
-                    ...formulario,
-                    telefono: soloNumeros,
-                  });
+                onChange={(evento) => {
+                  const soloNumeros = evento.target.value.replace(/\D/g, "");
+                  actualizarCampo("telefono", soloNumeros);
                 }}
               />
 
-              <label>Email</label>
+              <label htmlFor="cliente-email">Email</label>
 
               <input
+                id="cliente-email"
                 type="email"
                 value={formulario.email}
-                onChange={(e) =>
-                  setFormulario({
-                    ...formulario,
-                    email: e.target.value,
-                  })
+                onChange={(evento) =>
+                  actualizarCampo("email", evento.target.value)
                 }
               />
 
-              <label>Instagram</label>
+              <label htmlFor="cliente-instagram">Instagram</label>
 
               <input
+                id="cliente-instagram"
                 type="text"
                 value={formulario.instagram}
-                onChange={(e) =>
-                  setFormulario({
-                    ...formulario,
-                    instagram: e.target.value,
-                  })
+                onChange={(evento) =>
+                  actualizarCampo(
+                    "instagram",
+                    evento.target.value.replace(/\s/g, "")
+                  )
                 }
               />
 
@@ -177,6 +265,7 @@ function Clientes() {
                   type="button"
                   className="secondaryButton"
                   onClick={cerrarModal}
+                  disabled={guardando}
                 >
                   Cancelar
                 </button>
@@ -184,8 +273,13 @@ function Clientes() {
                 <button
                   type="submit"
                   className="primaryButton"
+                  disabled={guardando}
                 >
-                  Guardar cliente
+                  {guardando
+                    ? "Guardando..."
+                    : clienteEditandoId !== null
+                      ? "Guardar cambios"
+                      : "Guardar cliente"}
                 </button>
               </div>
             </form>

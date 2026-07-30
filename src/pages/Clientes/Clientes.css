@@ -6,7 +6,7 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 30px;
+  margin-bottom: 24px;
 }
 
 .clientesHeader h1 {
@@ -18,14 +18,40 @@
   color: #a1a1aa;
 }
 
-.primaryButton {
-  background: #3b82f6;
+.clientesSummary {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  background: #1e1e1e;
+  border: 1px solid #2a2a2a;
+  border-radius: 14px;
+  padding: 14px 18px;
+  margin-bottom: 20px;
+  color: #a1a1aa;
+}
+
+.clientesSummary strong {
   color: white;
+  font-size: 20px;
+}
+
+.primaryButton,
+.secondaryButton,
+.editButton,
+.dangerButton {
   border: none;
-  padding: 12px 18px;
   border-radius: 10px;
   cursor: pointer;
   font-weight: 600;
+  transition:
+    background 0.2s,
+    opacity 0.2s;
+}
+
+.primaryButton {
+  background: #3b82f6;
+  color: white;
+  padding: 12px 18px;
 }
 
 .primaryButton:hover {
@@ -35,19 +61,37 @@
 .secondaryButton {
   background: #2b2b2b;
   color: white;
-  border: none;
   padding: 12px 18px;
-  border-radius: 10px;
-  cursor: pointer;
+}
+
+.secondaryButton:hover {
+  background: #3a3a3a;
+}
+
+.editButton {
+  background: #2b2b2b;
+  color: white;
+  padding: 8px 12px;
+}
+
+.editButton:hover {
+  background: #3b82f6;
 }
 
 .dangerButton {
   background: #ef4444;
   color: white;
-  border: none;
   padding: 8px 12px;
-  border-radius: 8px;
-  cursor: pointer;
+}
+
+.dangerButton:hover {
+  background: #dc2626;
+}
+
+.primaryButton:disabled,
+.secondaryButton:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
 }
 
 .clientesToolbar {
@@ -68,6 +112,11 @@
   outline: none;
 }
 
+.clientesToolbar input:focus,
+.modal input:focus {
+  border-color: #3b82f6;
+}
+
 .clientesTable {
   background: #1e1e1e;
   border: 1px solid #2a2a2a;
@@ -78,7 +127,8 @@
 .clientesTableHeader,
 .clientesTableRow {
   display: grid;
-  grid-template-columns: 1.5fr 1fr 1.3fr 1fr 0.8fr;
+  grid-template-columns: 1.4fr 1fr 1.3fr 1fr 180px;
+  gap: 16px;
   padding: 16px;
   align-items: center;
 }
@@ -93,6 +143,17 @@
   border-top: 1px solid #2a2a2a;
 }
 
+.clientesTableRow > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.clientActions {
+  display: flex;
+  gap: 8px;
+}
+
 .emptyState {
   padding: 30px;
   color: #a1a1aa;
@@ -101,14 +162,17 @@
 .modalOverlay {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.65);
+  z-index: 1000;
+  background: rgba(0, 0, 0, 0.7);
   display: flex;
   justify-content: center;
   align-items: center;
+  padding: 20px;
 }
 
 .modal {
   width: 460px;
+  max-width: 100%;
   background: #1e1e1e;
   border: 1px solid #2a2a2a;
   border-radius: 18px;
@@ -126,8 +190,8 @@
 
 .modal label {
   color: #a1a1aa;
-  margin-bottom: 8px;
   margin-top: 14px;
+  margin-bottom: 8px;
 }
 
 .modal input {
@@ -144,4 +208,16 @@
   justify-content: flex-end;
   gap: 12px;
   margin-top: 26px;
+}
+
+@media (max-width: 1100px) {
+  .clientesTableHeader,
+  .clientesTableRow {
+    grid-template-columns: 1.3fr 1fr 1.3fr 170px;
+  }
+
+  .clientesTableHeader span:nth-child(4),
+  .clientesTableRow > span:nth-child(4) {
+    display: none;
+  }
 }

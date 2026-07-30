@@ -1,6 +1,18 @@
 const { app, BrowserWindow } = require("electron");
 const path = require("path");
 
+const registrarClientesIPC = require(
+  "./ipc/clientes.ipc.cjs"
+);
+
+const registrarProductosIPC = require(
+  "./ipc/productos.ipc.cjs"
+);
+
+const registrarPresupuestosIPC = require(
+  "./ipc/presupuestos.ipc.cjs"
+);
+
 function createWindow() {
   const mainWindow = new BrowserWindow({
     width: 1280,
@@ -10,6 +22,7 @@ function createWindow() {
     backgroundColor: "#121212",
     title: "Skylab3D Manager",
     webPreferences: {
+      preload: path.join(__dirname, "preload.cjs"),
       nodeIntegration: false,
       contextIsolation: true,
     },
@@ -19,6 +32,10 @@ function createWindow() {
 }
 
 app.whenReady().then(() => {
+  registrarClientesIPC();
+  registrarProductosIPC();
+  registrarPresupuestosIPC();
+
   createWindow();
 
   app.on("activate", () => {
