@@ -41,6 +41,7 @@ function Presupuestos() {
   const [guardando, setGuardando] = useState(false);
   const [cargando, setCargando] = useState(true);
   const [busqueda, setBusqueda] = useState("");
+  const [eliminandoId, setEliminandoId] = useState(null);
 
   const [formulario, setFormulario] = useState(
     crearFormularioVacio()
@@ -269,19 +270,39 @@ function Presupuestos() {
     }
   }
 
-  async function eliminarPresupuesto(id) {
-    const confirmado = window.confirm(
-      "¿Seguro que querés eliminar este presupuesto?"
-    );
+  async function eliminarPresupuesto(presupuesto) {
+    const confirmado = await window.confirmar({
+      titulo: "Eliminar presupuesto",
+      mensaje: `¿Seguro que querés eliminar el presupuesto #${String(
+        presupuesto.numero
+      ).padStart(5, "0")} de ${presupuesto.cliente_nombre}? Esta acción no se puede deshacer.`,
+      textoConfirmar: "Eliminar",
+      textoCancelar: "Cancelar",
+      peligro: true,
+    });
 
     if (!confirmado) return;
 
+    setEliminandoId(presupuesto.id);
+
     try {
-      await window.api.presupuestos.eliminar(id);
+      await window.api.presupuestos.eliminar(
+        presupuesto.id
+      );
+
       await cargarDatos();
     } catch (error) {
-      console.error("Error al eliminar presupuesto:", error);
-      alert("No se pudo eliminar el presupuesto.");
+      console.error(
+        "Error al eliminar presupuesto:",
+        error
+      );
+
+      alert(
+        error?.message ||
+          "No se pudo eliminar el presupuesto."
+      );
+    } finally {
+      setEliminandoId(null);
     }
   }
 
@@ -387,6 +408,9 @@ function Presupuestos() {
                 <button
                   type="button"
                   className="pdfButton"
+                  disabled={
+                    eliminandoId === presupuesto.id
+                  }
                   onClick={() =>
                     generarPdf(presupuesto.id)
                   }
@@ -397,11 +421,16 @@ function Presupuestos() {
                 <button
                   type="button"
                   className="dangerButton"
+                  disabled={
+                    eliminandoId === presupuesto.id
+                  }
                   onClick={() =>
-                    eliminarPresupuesto(presupuesto.id)
+                    eliminarPresupuesto(presupuesto)
                   }
                 >
-                  Eliminar
+                  {eliminandoId === presupuesto.id
+                    ? "Eliminando..."
+                    : "Eliminar"}
                 </button>
               </div>
             </div>

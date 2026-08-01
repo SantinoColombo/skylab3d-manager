@@ -30,6 +30,7 @@ function Productos() {
 
   const [guardando, setGuardando] = useState(false);
   const [cargando, setCargando] = useState(true);
+  const [eliminandoId, setEliminandoId] = useState(null);
 
   useEffect(() => {
     cargarProductos();
@@ -40,7 +41,10 @@ function Productos() {
 
     try {
       const datos = await window.api.productos.obtener();
-      setProductos(datos);
+
+      setProductos(
+        Array.isArray(datos) ? datos : []
+      );
     } catch (error) {
       console.error("Error al cargar productos:", error);
       alert("No se pudieron cargar los productos.");
@@ -158,7 +162,10 @@ function Productos() {
       }
 
       await cargarProductos();
-      cerrarModal();
+
+      setModalAbierto(false);
+      setProductoEditandoId(null);
+      setFormulario(formularioVacio);
     } catch (error) {
       console.error("Error al guardar producto:", error);
 
@@ -192,18 +199,30 @@ function Productos() {
   }
 
   async function eliminarProducto(producto) {
-    const confirmado = window.confirm(
-      `¿Seguro que querés eliminar el producto "${producto.nombre}"?`
-    );
+    const confirmado = await window.confirmar({
+      titulo: "Eliminar producto",
+      mensaje: `¿Seguro que querés eliminar el producto "${producto.nombre}"? Esta acción no se puede deshacer.`,
+      textoConfirmar: "Eliminar",
+      textoCancelar: "Cancelar",
+      peligro: true,
+    });
 
     if (!confirmado) return;
+
+    setEliminandoId(producto.id);
 
     try {
       await window.api.productos.eliminar(producto.id);
       await cargarProductos();
     } catch (error) {
       console.error("Error al eliminar producto:", error);
-      alert("No se pudo eliminar el producto.");
+
+      alert(
+        error?.message ||
+          "No se pudo eliminar el producto."
+      );
+    } finally {
+      setEliminandoId(null);
     }
   }
 
@@ -261,9 +280,17 @@ function Productos() {
             setFiltroEstado(evento.target.value)
           }
         >
-          <option value="todos">Todos los productos</option>
-          <option value="activos">Solo activos</option>
-          <option value="inactivos">Solo inactivos</option>
+          <option value="todos">
+            Todos los productos
+          </option>
+
+          <option value="activos">
+            Solo activos
+          </option>
+
+          <option value="inactivos">
+            Solo inactivos
+          </option>
         </select>
       </div>
 
@@ -291,6 +318,9 @@ function Productos() {
           productosFiltrados.map((producto) => {
             const productoActivo =
               Number(producto.activo) === 1;
+
+            const eliminando =
+              eliminandoId === producto.id;
 
             return (
               <div
@@ -331,6 +361,7 @@ function Productos() {
                       cambiarEstado(producto)
                     }
                     title="Cambiar estado"
+                    disabled={eliminando}
                   >
                     {productoActivo
                       ? "Activo"
@@ -345,6 +376,7 @@ function Productos() {
                     onClick={() =>
                       abrirModalEditar(producto)
                     }
+                    disabled={eliminando}
                   >
                     Editar
                   </button>
@@ -355,8 +387,11 @@ function Productos() {
                     onClick={() =>
                       eliminarProducto(producto)
                     }
+                    disabled={eliminando}
                   >
-                    Eliminar
+                    {eliminando
+                      ? "Eliminando..."
+                      : "Eliminar"}
                   </button>
                 </div>
               </div>

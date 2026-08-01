@@ -1,0 +1,263 @@
+.configuracionPage {
+  color: white;
+}
+
+.configuracionHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 26px;
+}
+
+.configuracionHeader h1 {
+  margin: 0 0 7px;
+  font-size: 34px;
+}
+
+.configuracionHeader p {
+  margin: 0;
+  color: #a1a1aa;
+}
+
+.configuracionForm {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.configuracionCard {
+  padding: 24px;
+  background: #1e1e1e;
+  border: 1px solid #2a2a2a;
+  border-radius: 16px;
+}
+
+.configuracionCardHeader {
+  padding-bottom: 20px;
+  margin-bottom: 22px;
+  border-bottom: 1px solid #2a2a2a;
+}
+
+.configuracionCardHeader h2 {
+  margin: 0 0 6px;
+  font-size: 19px;
+}
+
+.configuracionCardHeader p {
+  margin: 0;
+  color: #a1a1aa;
+  font-size: 14px;
+}
+
+.configuracionIdentity {
+  display: grid;
+  grid-template-columns: 210px minmax(0, 1fr);
+  gap: 28px;
+}
+
+.configuracionLogoPanel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.configuracionLogoPreview {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  background: #141414;
+  border: 1px dashed #3a3a3a;
+  border-radius: 16px;
+}
+
+.configuracionLogoPreview img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  padding: 16px;
+}
+
+.configuracionLogoPlaceholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  color: #71717a;
+}
+
+.configuracionLogoPlaceholder strong {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 66px;
+  height: 66px;
+  color: white;
+  font-size: 27px;
+  background: #3b82f6;
+  border-radius: 18px;
+}
+
+.configuracionLogoActions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.configuracionMainFields,
+.configuracionGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-content: start;
+  gap: 20px;
+}
+
+.configuracionField {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.configuracionField label {
+  color: #d4d4d8;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.configuracionField input,
+.configuracionField textarea {
+  width: 100%;
+  padding: 13px 14px;
+  color: white;
+  font: inherit;
+  background: #121212;
+  border: 1px solid #303030;
+  border-radius: 10px;
+  outline: none;
+}
+
+.configuracionField textarea {
+  resize: vertical;
+  min-height: 105px;
+}
+
+.configuracionField input:focus,
+.configuracionField textarea:focus {
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.12);
+}
+
+.configuracionField small,
+.configuracionLogoPanel small {
+  color: #71717a;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.configuracionActions {
+  display: flex;
+  justify-content: flex-end;
+  padding-bottom: 12px;
+}
+
+.configuracionSaveButton,
+.configuracionSecondaryButton,
+.configuracionResetButton,
+.configuracionDangerTextButton {
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 700;
+}
+
+.configuracionSaveButton {
+  min-width: 190px;
+  padding: 13px 20px;
+  color: white;
+  background: #3b82f6;
+}
+
+.configuracionSaveButton:hover {
+  background: #2563eb;
+}
+
+.configuracionSecondaryButton {
+  padding: 11px 15px;
+  color: white;
+  background: #2c2c2c;
+}
+
+.configuracionSecondaryButton:hover {
+  background: #3a3a3a;
+}
+
+.configuracionResetButton {
+  padding: 11px 16px;
+  color: #d4d4d8;
+  background: #262626;
+  border: 1px solid #353535;
+}
+
+.configuracionResetButton:hover {
+  color: white;
+  background: #333333;
+}
+
+.configuracionDangerTextButton {
+  padding: 8px 12px;
+  color: #f87171;
+  background: transparent;
+}
+
+.configuracionDangerTextButton:hover {
+  background: rgba(239, 68, 68, 0.1);
+}
+
+.configuracionSaveButton:disabled,
+.configuracionSecondaryButton:disabled,
+.configuracionResetButton:disabled,
+.configuracionDangerTextButton:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.configuracionLoading {
+  padding: 28px;
+  color: #a1a1aa;
+  background: #1e1e1e;
+  border: 1px solid #2a2a2a;
+  border-radius: 16px;
+}
+
+@media (max-width: 900px) {
+  .configuracionIdentity {
+    grid-template-columns: 170px minmax(0, 1fr);
+  }
+
+  .configuracionMainFields,
+  .configuracionGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 700px) {
+  .configuracionHeader {
+    flex-direction: column;
+  }
+
+  .configuracionIdentity {
+    grid-template-columns: 1fr;
+  }
+
+  .configuracionLogoPanel {
+    max-width: 240px;
+  }
+
+  .configuracionSaveButton {
+    width: 100%;
+  }
+}

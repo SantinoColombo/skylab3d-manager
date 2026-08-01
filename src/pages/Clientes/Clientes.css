@@ -127,9 +127,9 @@
 .clientesTableHeader,
 .clientesTableRow {
   display: grid;
-  grid-template-columns: 1.4fr 1fr 1.3fr 1fr 180px;
+  grid-template-columns: minmax(260px, 2fr) minmax(180px, 1fr) 180px;
   gap: 16px;
-  padding: 16px;
+  padding: 16px 20px;
   align-items: center;
 }
 
@@ -137,6 +137,20 @@
   background: #202020;
   color: #a1a1aa;
   font-weight: 600;
+}
+
+.clientesTableHeader span:nth-child(1),
+.clientesTableRow span:nth-child(1) {
+  text-align: left;
+}
+
+.clientesTableHeader span:nth-child(2),
+.clientesTableRow span:nth-child(2) {
+  text-align: left;
+}
+
+.clientesTableHeader span:nth-child(3) {
+  text-align: right;
 }
 
 .clientesTableRow {
@@ -151,7 +165,10 @@
 
 .clientActions {
   display: flex;
+  justify-content: flex-end;
+  align-items: center;
   gap: 8px;
+  width: 100%;
 }
 
 .emptyState {
@@ -210,14 +227,28 @@
   margin-top: 26px;
 }
 
-@media (max-width: 1100px) {
-  .clientesTableHeader,
-  .clientesTableRow {
-    grid-template-columns: 1.3fr 1fr 1.3fr 170px;
+@media (max-width: 700px) {
+  .clientesHeader {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
   }
 
-  .clientesTableHeader span:nth-child(4),
-  .clientesTableRow > span:nth-child(4) {
+  .clientesTableHeader,
+  .clientesTableRow {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .clientesTableHeader {
     display: none;
+  }
+
+  .clientesTableRow {
+    padding: 18px;
+  }
+
+  .clientActions {
+    justify-content: flex-start;
   }
 }

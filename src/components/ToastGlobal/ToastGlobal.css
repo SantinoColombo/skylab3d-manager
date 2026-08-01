@@ -1,0 +1,269 @@
+.toast-global-contenedor {
+  position: fixed;
+  top: 22px;
+  right: 22px;
+  z-index: 999998;
+
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+
+  width: min(390px, calc(100vw - 32px));
+
+  pointer-events: none;
+}
+
+.toast-global {
+  position: relative;
+
+  display: grid;
+  grid-template-columns: 42px minmax(0, 1fr) 30px;
+  align-items: start;
+  gap: 12px;
+
+  min-height: 82px;
+  padding: 16px 14px 16px 18px;
+
+  overflow: hidden;
+
+  color: #f4f7ff;
+
+  background:
+    linear-gradient(
+      135deg,
+      rgba(255, 255, 255, 0.045),
+      rgba(255, 255, 255, 0.012)
+    ),
+    #171c26;
+
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 14px;
+
+  box-shadow:
+    0 18px 48px rgba(0, 0, 0, 0.42),
+    0 4px 16px rgba(0, 0, 0, 0.2);
+
+  pointer-events: auto;
+
+  animation: toast-global-entrada 0.25s ease-out;
+}
+
+.toast-global--cerrando {
+  animation: toast-global-salida 0.22s ease-in forwards;
+}
+
+.toast-global__barra {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+
+  width: 4px;
+
+  background: #4b86ff;
+}
+
+.toast-global__icono {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 40px;
+  height: 40px;
+
+  color: #ffffff;
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1;
+
+  background: rgba(75, 134, 255, 0.16);
+  border: 1px solid rgba(75, 134, 255, 0.26);
+  border-radius: 11px;
+}
+
+.toast-global__contenido {
+  min-width: 0;
+  padding-top: 1px;
+}
+
+.toast-global__titulo {
+  margin: 0;
+
+  color: #f5f7fd;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.toast-global__mensaje {
+  margin: 5px 0 0;
+
+  color: #aeb7c7;
+  font-size: 13px;
+  line-height: 1.45;
+
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.toast-global__cerrar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 28px;
+  height: 28px;
+  padding: 0;
+
+  color: #8993a6;
+  font-family: inherit;
+  font-size: 21px;
+  line-height: 1;
+
+  background: transparent;
+  border: none;
+  border-radius: 7px;
+
+  cursor: pointer;
+
+  transition:
+    color 0.15s ease,
+    background-color 0.15s ease;
+}
+
+.toast-global__cerrar:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.toast-global__cerrar:focus-visible {
+  outline: 2px solid rgba(75, 134, 255, 0.5);
+  outline-offset: 2px;
+}
+
+.toast-global__progreso {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 4px;
+
+  height: 2px;
+
+  background: currentColor;
+
+  opacity: 0.5;
+
+  transform-origin: left center;
+
+  animation-name: toast-global-progreso;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+
+.toast-global--exito .toast-global__barra {
+  background: #2ac483;
+}
+
+.toast-global--exito .toast-global__icono {
+  color: #70e7ae;
+  background: rgba(42, 196, 131, 0.14);
+  border-color: rgba(42, 196, 131, 0.25);
+}
+
+.toast-global--exito .toast-global__progreso {
+  color: #2ac483;
+}
+
+.toast-global--error .toast-global__barra {
+  background: #ee5968;
+}
+
+.toast-global--error .toast-global__icono {
+  color: #ff8c97;
+  background: rgba(238, 89, 104, 0.14);
+  border-color: rgba(238, 89, 104, 0.25);
+}
+
+.toast-global--error .toast-global__progreso {
+  color: #ee5968;
+}
+
+.toast-global--advertencia .toast-global__barra {
+  background: #f0aa3c;
+}
+
+.toast-global--advertencia .toast-global__icono {
+  color: #ffc96f;
+  background: rgba(240, 170, 60, 0.14);
+  border-color: rgba(240, 170, 60, 0.25);
+}
+
+.toast-global--advertencia .toast-global__progreso {
+  color: #f0aa3c;
+}
+
+.toast-global--informacion .toast-global__barra {
+  background: #4b86ff;
+}
+
+.toast-global--informacion .toast-global__icono {
+  color: #8eb4ff;
+  background: rgba(75, 134, 255, 0.14);
+  border-color: rgba(75, 134, 255, 0.25);
+}
+
+.toast-global--informacion .toast-global__progreso {
+  color: #4b86ff;
+}
+
+@keyframes toast-global-entrada {
+  from {
+    opacity: 0;
+    transform: translateX(24px) scale(0.98);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+
+@keyframes toast-global-salida {
+  from {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+
+  to {
+    opacity: 0;
+    transform: translateX(30px) scale(0.97);
+  }
+}
+
+@keyframes toast-global-progreso {
+  from {
+    transform: scaleX(1);
+  }
+
+  to {
+    transform: scaleX(0);
+  }
+}
+
+@media (max-width: 600px) {
+  .toast-global-contenedor {
+    top: 16px;
+    right: 16px;
+    left: 16px;
+
+    width: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toast-global,
+  .toast-global--cerrando,
+  .toast-global__progreso {
+    animation: none;
+  }
+}

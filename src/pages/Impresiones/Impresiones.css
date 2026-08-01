@@ -1,0 +1,333 @@
+.impresionesPage {
+  width: 100%;
+  min-width: 0;
+  color: white;
+}
+
+.impresionesHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  margin-bottom: 24px;
+}
+
+.impresionesHeader h1 {
+  margin: 0 0 6px;
+  font-size: 34px;
+}
+
+.impresionesHeader p {
+  margin: 0;
+  color: #a1a1aa;
+}
+
+.impresionesSummary {
+  display: grid;
+  grid-template-columns: repeat(
+    5,
+    minmax(140px, 1fr)
+  );
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.impresionSummaryCard {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  min-width: 0;
+  padding: 18px;
+  background: #1e1e1e;
+  border: 1px solid #2a2a2a;
+  border-radius: 14px;
+}
+
+.impresionSummaryCard span {
+  color: #a1a1aa;
+  font-size: 14px;
+}
+
+.impresionSummaryCard strong {
+  overflow: hidden;
+  font-size: 23px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.impresionesToolbar {
+  display: grid;
+  grid-template-columns:
+    minmax(220px, 1fr)
+    220px;
+  gap: 14px;
+  padding: 18px;
+  margin-bottom: 20px;
+  background: #1e1e1e;
+  border: 1px solid #2a2a2a;
+  border-radius: 16px;
+}
+
+.impresionesToolbar input,
+.impresionesToolbar select {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 14px;
+  background: #121212;
+  border: 1px solid #2f2f2f;
+  border-radius: 10px;
+  color: white;
+  outline: none;
+}
+
+.impresionesToolbar input:focus,
+.impresionesToolbar select:focus,
+.impresionModal input:focus,
+.impresionModal select:focus,
+.impresionModal textarea:focus {
+  border-color: #3b82f6;
+}
+
+.impresionesTable {
+  width: 100%;
+  overflow: hidden;
+  background: #1e1e1e;
+  border: 1px solid #2a2a2a;
+  border-radius: 16px;
+}
+
+.impresionesTableHeader,
+.impresionesTableRow {
+  display: grid;
+  grid-template-columns:
+    95px
+    minmax(135px, 1.25fr)
+    85px
+    minmax(110px, 1fr)
+    minmax(110px, 0.9fr)
+    70px
+    85px
+    110px
+    95px
+    170px;
+  gap: 12px;
+  align-items: center;
+  box-sizing: border-box;
+  padding: 16px;
+}
+
+.impresionesTableHeader {
+  background: #202020;
+  color: #a1a1aa;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.impresionesTableRow {
+  border-top: 1px solid #2a2a2a;
+}
+
+.impresionesTableRow > span,
+.impresionesTableRow > strong {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.resultadoBadge {
+  display: inline-block;
+  padding: 6px 9px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.resultado-exitosa {
+  color: #4ade80;
+  background: rgba(34, 197, 94, 0.14);
+}
+
+.resultado-fallida {
+  color: #f87171;
+  background: rgba(239, 68, 68, 0.14);
+}
+
+.resultado-cancelada {
+  color: #a1a1aa;
+  background: rgba(161, 161, 170, 0.14);
+}
+
+.impresionActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  min-width: 0;
+}
+
+.impresionActions .editButton,
+.impresionActions .dangerButton {
+  min-width: 0;
+  padding: 9px 10px;
+  font-size: 12px;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.impresionesEmptyState {
+  padding: 34px;
+  color: #a1a1aa;
+  text-align: center;
+}
+
+.impresionModal {
+  width: min(850px, 100%);
+  max-height: calc(100vh - 40px);
+  overflow-y: auto;
+  box-sizing: border-box;
+  padding: 28px;
+  background: #1e1e1e;
+  border: 1px solid #2a2a2a;
+  border-radius: 18px;
+}
+
+.impresionModalHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 20px;
+  margin-bottom: 25px;
+}
+
+.impresionModalHeader h2 {
+  margin: 0 0 7px;
+  font-size: 27px;
+}
+
+.impresionModalHeader p {
+  margin: 0;
+  color: #a1a1aa;
+}
+
+.impresionFormGrid {
+  display: grid;
+  grid-template-columns:
+    repeat(3, 1fr);
+  gap: 18px;
+}
+
+.impresionFormGroup {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.impresionFormPieza {
+  grid-column: span 2;
+}
+
+.impresionFormObservaciones {
+  grid-column: 1 / -1;
+}
+
+.impresionFormGroup label {
+  margin-bottom: 8px;
+  color: #a1a1aa;
+}
+
+.impresionFormGroup input,
+.impresionFormGroup select,
+.impresionFormGroup textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 13px;
+  background: #121212;
+  border: 1px solid #2f2f2f;
+  border-radius: 10px;
+  color: white;
+  outline: none;
+}
+
+.impresionFormGroup textarea {
+  min-height: 115px;
+  resize: vertical;
+  font-family: inherit;
+}
+
+@media (max-width: 1280px) {
+  .impresionesTableHeader,
+  .impresionesTableRow {
+    grid-template-columns:
+      90px
+      minmax(130px, 1fr)
+      80px
+      minmax(105px, 1fr)
+      70px
+      80px
+      105px
+      95px
+      165px;
+  }
+
+  .impresionesTableHeader
+    > span:nth-child(5),
+  .impresionesTableRow
+    > span:nth-child(5) {
+    display: none;
+  }
+}
+
+@media (max-width: 1080px) {
+  .impresionesSummary {
+    grid-template-columns:
+      repeat(3, 1fr);
+  }
+
+  .impresionesTableHeader,
+  .impresionesTableRow {
+    grid-template-columns:
+      90px
+      minmax(130px, 1fr)
+      80px
+      minmax(105px, 1fr)
+      80px
+      95px
+      160px;
+  }
+
+  .impresionesTableHeader
+    > span:nth-child(6),
+  .impresionesTableRow
+    > span:nth-child(6),
+  .impresionesTableHeader
+    > span:nth-child(8),
+  .impresionesTableRow
+    > span:nth-child(8) {
+    display: none;
+  }
+}
+
+@media (max-width: 800px) {
+  .impresionesHeader {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .impresionesSummary {
+    grid-template-columns:
+      repeat(2, 1fr);
+  }
+
+  .impresionesToolbar {
+    grid-template-columns: 1fr;
+  }
+
+  .impresionFormGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .impresionFormPieza,
+  .impresionFormObservaciones {
+    grid-column: auto;
+  }
+}

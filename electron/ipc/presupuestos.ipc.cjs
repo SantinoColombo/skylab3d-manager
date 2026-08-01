@@ -5,6 +5,10 @@ const presupuestosDB = require(
   "../database/presupuestos.cjs"
 );
 
+const configuracionDB = require(
+  "../database/configuracion.cjs"
+);
+
 const {
   generarPresupuestoPdf,
 } = require("../services/presupuestoPdf.cjs");
@@ -49,6 +53,10 @@ function registrarPresupuestosIPC() {
         throw new Error("No se encontró el presupuesto.");
       }
 
+      // Obtenemos la configuración del emprendimiento
+      const configuracion =
+        configuracionDB.obtenerConfiguracion();
+
       const numero = String(presupuesto.numero).padStart(
         5,
         "0"
@@ -75,8 +83,12 @@ function registrarPresupuestosIPC() {
         };
       }
 
+      // Ahora el PDF recibe también la configuración
       const bytesPdf =
-        await generarPresupuestoPdf(presupuesto);
+        await generarPresupuestoPdf(
+          presupuesto,
+          configuracion
+        );
 
       fs.writeFileSync(
         resultado.filePath,
