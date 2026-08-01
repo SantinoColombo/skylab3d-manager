@@ -131,32 +131,6 @@ Incluye:
 
 ---
 
-# 📸 Capturas
-
-## Dashboard
-
-<img src="docs/dashboard.png" width="100%">
-
----
-
-## Clientes
-
-<img src="docs/clientes.png" width="100%">
-
----
-
-## Presupuestos
-
-<img src="docs/presupuestos.png" width="100%">
-
----
-
-## Configuración
-
-<img src="docs/configuracion.png" width="100%">
-
----
-
 # 📦 Instalación
 
 Cloná el repositorio:
